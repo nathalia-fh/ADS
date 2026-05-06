@@ -176,14 +176,21 @@ $$
 
 -- Escreva sua resposta abaixo:
 
-
-
-
+DELIMITER $$
+CREATE VIEW vw_produtos_estoque_baixo
+AS
+	SELECT *
+	FROM produto
+	WHERE estoque <= 5;
+$$
+DELIMITER ;
 
 -- Teste sugerido:
 -- SELECT * 
 -- FROM vw_produtos_estoque_baixo;
 
+-- Para excluir a VIEW acima
+-- DROP VIEW vw_produtos_estoque_baixo;
 
 -- =====================================================
 -- QUESTÃO 6
@@ -193,16 +200,26 @@ $$
 
 -- Escreva sua resposta abaixo:
 
-
-
-
+DELIMITER $$
+CREATE TRIGGER tg_impedir_estoque_negativo
+BEFORE UPDATE ON produto
+FOR EACH ROW
+BEGIN
+	IF NEW.estoque < 0 THEN
+	SIGNAL SQLSTATE '45000';
+	END IF;
+END
+$$
+DELIMITER ;
 
 -- Teste sugerido:
 -- UPDATE produto
--- SET estoque = -5
+-- SET estoque = estoque + 1
 -- WHERE id_produto = 1;
---
+-- 
 -- SELECT * 
 -- FROM produto 
 -- WHERE id_produto = 1;
 
+-- Para excluir o TRIGGER
+-- DROP TRIGGER tg_impedir_estoque_negativo
