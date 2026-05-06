@@ -55,25 +55,22 @@ INSERT INTO produto (nome, categoria, preco, estoque) VALUES
 -- =====================================================
 
 -- Escreva sua resposta abaixo:
-
 DELIMITER $$
-	CREATE FUNCTION fc_calcular_total_item(preco DOUBLE, qtd INT) RETURNS DOUBLE
-	BEGIN
-		DECLARE total DOUBLE;
-		SET total = preco * qtd;
-		RETURN total;
-	END 
-	$$
+CREATE FUNCTION fc_calcular_total_item(preco DOUBLE, qtd INT) RETURNS DOUBLE
+BEGIN
+	DECLARE total DOUBLE;
+	SET total = preco * qtd;
+	RETURN total;
+END 
+$$
 DELIMITER ;
 	
 -- Teste sugerido:
--- SELECT calcular_total_item(50.00, 3) AS total;
+-- SELECT fc_calcular_total_item(50.00, 3) AS total;
 
--- Para dropar a função acima	
+-- Para excluir a função acima	
 -- DROP FUNCTION fc_calcular_total_item;	
 
--- TESTE VERDADEIRO
-SELECT fc_calcular_total_item(50.00,3) AS total;
 
 -- =====================================================
 -- QUESTÃO 2
@@ -82,11 +79,10 @@ SELECT fc_calcular_total_item(50.00,3) AS total;
 -- =====================================================
 
 -- Escreva sua resposta abaixo:
-
 DELIMITER $$
-	CREATE FUNCTION fc_classificar_estoque(qtd INT) RETURNS VARCHAR(100)
-	DETERMINISTIC
-	BEGIN
+CREATE FUNCTION fc_classificar_estoque(qtd INT) RETURNS VARCHAR(100)
+DETERMINISTIC
+BEGIN
 	DECLARE texto VARCHAR(100);
 	IF qtd <= 0 THEN
 		SET texto = 'Produto SEM estoque';
@@ -96,23 +92,19 @@ DELIMITER $$
 		SET texto = 'Produto com MUITO estoque';
 	END IF;
 	RETURN texto;
-	END	
+END	
 $$
 DELIMITER ;
 
 -- Teste sugerido:
 -- SELECT 
---     nome,
---     estoque,
---     classificar_estoque(estoque) AS situacao_estoque
+--    nome,
+--    estoque,
+--    fc_classificar_estoque(estoque) AS situacao_estoque
 -- FROM produto;
 
--- Para dropar a função acima
+-- Para excluir a função acima
 -- DROP FUNCTION fc_classificar_estoque;
-
--- TESTE VERDADEIRO
-SELECT nome, estoque, fc_classificar_estoque(estoque) AS situacao_estoque
-FROM produto;
 
 -- =====================================================
 -- QUESTÃO 3
@@ -121,17 +113,25 @@ FROM produto;
 -- =====================================================
 
 -- Escreva sua resposta abaixo:
-
-
-
-
+DELIMITER $$
+CREATE PROCEDURE sp_repor_estoque(IN id INT, IN qtd INT)
+BEGIN
+	UPDATE produto
+	SET estoque = estoque + qtd
+	WHERE id_produto = id;
+END
+$$
+DELIMITER ;
 
 -- Teste sugerido:
--- CALL repor_estoque(1, 5);
+-- CALL sp_repor_estoque(1, 5);
 --
 -- SELECT * 
 -- FROM produto 
 -- WHERE id_produto = 1;
+
+-- Para excluir a procedure acima
+-- DROP PROCEDURE sp_repor_estoque
 
 
 -- =====================================================
@@ -141,18 +141,32 @@ FROM produto;
 -- =====================================================
 
 -- Escreva sua resposta abaixo:
-
-
-
-
+DELIMITER $$
+CREATE PROCEDURE sp_registrar_venda(IN id INT, IN qtd INT)
+BEGIN
+	DECLARE precoUnit DOUBLE;
+	DECLARE precoFinal DOUBLE;
+	SET precoUnit = (SELECT preco FROM produto WHERE id_produto = id);
+	SET precoFinal = precoUnit * qtd;
+	INSERT INTO venda (data_venda, valor_total)
+		VALUES (NOW(),precoFinal);
+	INSERT INTO item_venda(id_venda, id_produto, quantidade, valor_unitario, valor_total)
+		VALUES (LAST_INSERT_ID(),id,qtd,precoUnit,precoFinal);
+	UPDATE produto
+	SET estoque = estoque - qtd
+	WHERE id_produto = id;
+END
+$$
 
 -- Teste sugerido:
--- CALL registrar_venda(1, 2);
+-- CALL sp_registrar_venda(1, 2);
 --
 -- SELECT * FROM venda;
 -- SELECT * FROM item_venda;
 -- SELECT * FROM produto;
-
+-- 
+-- Para excluir a procedure acima
+-- DROP PROCEDURE sp_registrar_venda
 
 -- =====================================================
 -- QUESTÃO 5
