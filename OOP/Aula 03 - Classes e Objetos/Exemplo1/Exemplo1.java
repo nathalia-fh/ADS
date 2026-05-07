@@ -54,8 +54,20 @@ public class Exemplo1 {
         System.out.println("Número: " + c2.numero);
         System.out.println("Saldo: " + c2.saldo);
         System.out.println("Limite: " + c2.limite);
-        System.out.println("CPF: " + c1.cpf);
-        System.out.println("Tipo da conta: " + c1.tipoConta);
+        System.out.println("CPF: " + c2.cpf);
+        System.out.println("Tipo da conta: " + c2.tipoConta);
+
+        Conta c3 = new Conta();
+        c3.cliente = "Duke";
+        c3.saldo = 227.0;
+
+        Conta c4 = new Conta();
+        c4.cliente = "Duke";
+        c4.saldo = 227.0;
+
+        if(c3 == c4){
+            System.out.println("Contas iguais");
+        }
     }
 }
 
