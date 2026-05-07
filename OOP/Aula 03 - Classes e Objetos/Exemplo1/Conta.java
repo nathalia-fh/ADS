@@ -42,4 +42,14 @@ public class Conta {
             }
 
         }
+
+        boolean transfereMetodo(Conta destino, double valor){
+            boolean retirou = this.sacar(valor);
+            if(retirou){
+                destino.depositar(valor);
+                return true;
+            }else{
+                return false;
+            }
+        }
     }

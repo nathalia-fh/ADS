@@ -48,5 +48,6 @@ public class Exercicio6 {
         
         double idadeMedia = (double) somaIdade / 15;
         System.out.printf("A idade média do parque de caminhões é: %.1f anos%n", idadeMedia);
+        entrada.close();
     }
 }
